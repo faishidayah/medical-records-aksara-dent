@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Rekam Medis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f7;--ink:#14272e;--muted:#5d7178;--line:#cfdadd;--brand:#0b5d6b;--brand-d:#08444f;--green:#7aa55e;--ok:#1d7a46;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:20px}
+h2{margin:0 0 14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+textarea{min-height:64px;resize:vertical}
+.btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-d)}.btn:disabled{opacity:.6;cursor:wait}
+.btn2{background:#fff;color:var(--brand);border:1px solid var(--brand);padding:9px 16px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+.sm{padding:3px 10px;font-weight:500}
+.msg{margin-left:12px;font-weight:500}.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+.bar{display:flex;gap:12px;flex-wrap:wrap}.bar input{flex:1;min-width:220px}
+.list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.item{text-align:left;background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font:inherit;cursor:pointer}
+.item:hover{border-color:var(--brand);background:#f1f8f9}
+.item small{color:var(--muted)}
+.hint{color:var(--muted);margin:10px 0 0}
+.hide{display:none}
+/* kartu */
+#card{padding:0;overflow:hidden}
+.chead{background:var(--green);text-align:center;padding:22px 16px}
+.chead .brand{font-size:28px;font-weight:700;letter-spacing:.5px}
+.chead p{margin:2px 0 0}
+.info{padding:14px 20px;display:grid;grid-template-columns:150px 1fr;gap:2px 8px}
+.info b{font-weight:500}
+.extra{padding:0 20px 14px;color:var(--muted)}
+.tw{overflow-x:auto;padding:0 20px 20px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #222;padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--green);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+td.pre{white-space:pre-wrap;min-width:150px}
+td.c{text-align:center;white-space:nowrap}
+.addbox{border-top:1px solid var(--line);padding:18px 20px;background:#fafcfc}
+@media print{
+  body{background:#fff}.noprint{display:none!important}
+  main{padding:0;max-width:none}#card{border:0}
+  .chead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="noprint">
+  <h2>Cari pasien</h2>
+  <div class="bar">
+    <input id="cari" type="search" placeholder="Ketik nama, telepon, atau No. RM" aria-label="Cari pasien">
+    <button class="btn" id="btnBaru" type="button">+ Pasien baru</button>
+  </div>
+  <div class="list" id="list"></div>
+  <p class="hint" id="hint"></p>
+</section>
+
+<section class="noprint hide" id="pform">
+  <h2 id="pTitle">Kartu pasien baru</h2>
+  <form id="pfrm" autocomplete="off">
+    <div class="grid">
+      <div class="full"><label for="pNama">Nama pasien</label><input id="pNama" required></div>
+      <div><label for="pTempat">Tempat lahir</label><input id="pTempat"></div>
+      <div><label for="pTgl">Tanggal lahir</label><input type="date" id="pTgl" required></div>
+      <div><label for="pJk">Jenis kelamin</label>
+        <select id="pJk"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></div>
+      <div><label for="pTelp">Telepon</label><input id="pTelp" type="tel"></div>
+      <div class="full"><label for="pAlamat">Alamat</label><input id="pAlamat"></div>
+      <div class="full"><label for="pAlergi">Alergi</label><input id="pAlergi" placeholder="Kosongkan jika tidak ada"></div>
+    </div>
+    <p style="margin:16px 0 0"><button class="btn" id="pSave" type="submit">Buat kartu</button>
+      <button class="btn2" id="pBatal" type="button" style="margin-left:8px">Batal</button><span class="msg" id="pMsg"></span></p>
+  </form>
+</section>
+
+<section id="card" class="hide">
+  <div class="chead">
+    <div class="brand" id="hNama"></div>
+    <p id="hDokter"></p><p id="hAlamat"></p>
+  </div>
+  <div class="info">
+    <b>Nama Pasien</b><span id="cNama"></span>
+    <b>Tempat/tgl lahir</b><span id="cTtl"></span>
+    <b>Alamat</b><span id="cAlamat"></span>
+  </div>
+  <div class="extra" id="cExtra"></div>
+  <div class="tw"><table>
+    <thead><tr><th>Tanggal</th><th>Pem. Subjektif/Objektif (S), (O)</th><th>Assessment (A)</th><th>Planning (P)</th><th>Tarif</th><th class="noprint"></th></tr></thead>
+    <tbody id="vbody"></tbody>
+  </table>
+  <p class="hint" id="vEmpty">Belum ada kunjungan. Tambahkan kunjungan pertama di bawah.</p></div>
+
+  <div class="addbox noprint">
+    <h2 id="vTitle">Tambah kunjungan</h2>
+    <form id="vfrm" autocomplete="off">
+      <div class="grid">
+        <div><label for="vTgl">Tanggal</label><input type="date" id="vTgl" required></div>
+        <div><label for="vTarif">Tarif</label><input id="vTarif" inputmode="numeric"></div>
+        <div class="full"><label for="vSO">Pemeriksaan subjektif / objektif (S, O)</label><textarea id="vSO"></textarea></div>
+        <div class="full"><label for="vA">Assessment (A)</label><textarea id="vA"></textarea></div>
+        <div class="full"><label for="vP">Planning (P)</label><textarea id="vP"></textarea></div>
+      </div>
+      <p style="margin:16px 0 0"><button class="btn" id="vSave" type="submit">Tambah ke kartu</button>
+        <button class="btn2 hide" id="vBatal" type="button" style="margin-left:8px">Batal edit</button>
+        <span class="msg" id="vMsg"></span></p>
+    </form>
+    <p style="margin:18px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn2" id="btnEditP" type="button">Edit data pasien</button>
+      <button class="btn2" id="btnPrint" type="button">Cetak kartu</button>
+    </p>
+  </div>
+</section>
+
+</main>
+<script>
+// 1) Tempel URL Web App dari Apps Script (Deploy > Manage deployments > Web app URL)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxxUtdxCLd_pWdWS4a9CCxrcGGx4sVXo0TKllUyD73M9Wacr8y9gIZbxDW76AFmAuJ7sw/exec';
+// 2) Sesuaikan kepala kartu
+const CLINIC = {
+  nama: 'Aksara Dent',
+  dokter: 'By. drg. Rizki Noviyanti (082343945045)',
+  alamat: 'Jl. Negara RT.07 kec. Longikis kab. Paser'
+};
+
+const $ = id => document.getElementById(id);
+let patients = [], cur = null, visits = [], editVid = null, editP = false;
+// kolom Kartu Pasien: 0 RM, 1 Dibuat, 2 Nama, 3 Tempat, 4 TglLahir, 5 JK, 6 Telp, 7 Alamat, 8 Alergi
+// kolom Kunjungan:    0 ID, 1 RM, 2 Tanggal, 3 S/O, 4 A, 5 P, 6 Tarif
+
+const get = p => fetch(API_URL + '?' + new URLSearchParams(p)).then(r => r.json());
+const post = d => fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d)}).then(r => r.json());
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3]+'-'+m[2]+'-'+m[1] : (s || ''); };
+const rp = s => { const n = Number(s); return s && !isNaN(n) ? n.toLocaleString('id-ID') : (s || '-'); };
+const say = (el, t, c) => { el.className = 'msg ' + (c || ''); el.textContent = t; };
+
+async function loadPatients(){
+  try{
+    const r = await get({action:'patients'}); if(!r.ok) throw new Error(r.error);
+    patients = r.rows; renderList();
+  }catch(e){ $('hint').textContent = 'Gagal memuat data. Periksa URL Web App dan pengaturan akses.'; }
+}
+
+function renderList(){
+  const q = $('cari').value.trim().toLowerCase();
+  const found = patients.filter(p => !q || [p[0], p[2], p[6]].join(' ').toLowerCase().includes(q));
+  const box = $('list'); box.textContent = '';
+  found.slice(0, 8).forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
+    b.innerHTML = '<b></b> <small></small>';
+    b.firstChild.textContent = p[2];
+    b.lastChild.textContent = p[0] + ' · lahir ' + fmt(p[4]) + (p[7] ? ' · ' + p[7] : '');
+    b.onclick = () => openCard(p[0]);
+    box.appendChild(b);
+  });
+  $('hint').textContent = !patients.length ? 'Belum ada kartu pasien. Klik “+ Pasien baru” untuk membuat yang pertama.'
+    : !found.length ? 'Tidak ada pasien yang cocok. Klik “+ Pasien baru” untuk membuat kartu.'
+    : (found.length > 8 ? 'Menampilkan 8 dari ' + found.length + ' pasien. Persempit pencarian untuk hasil lain.' : '');
+}
+
+async function openCard(rm){
+  cur = patients.find(p => p[0] === rm); if(!cur) return;
+  $('pform').classList.add('hide'); resetVisit();
+  try{
+    const r = await get({action:'card', rm}); if(!r.ok) throw new Error(r.error);
+    visits = r.rows.map((v,i) => [...v, i]).sort((a,b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : a[7] - b[7]));
+  }catch(e){ visits = []; }
+  renderCard();
+  $('card').classList.remove('hide'); $('card').scrollIntoView({behavior:'smooth'});
+}
+
+function renderCard(){
+  $('hNama').textContent = CLINIC.nama; $('hDokter').textContent = CLINIC.dokter; $('hAlamat').textContent = CLINIC.alamat;
+  $('cNama').textContent = ': ' + cur[2];
+  $('cTtl').textContent = ': ' + [cur[3], fmt(cur[4])].filter(Boolean).join(', ');
+  $('cAlamat').textContent = ': ' + (cur[7] || '-');
+  $('cExtra').textContent = [cur[0], cur[5], cur[6] && 'Telp ' + cur[6], cur[8] && 'Alergi: ' + cur[8]].filter(Boolean).join(' · ');
+  const tb = $('vbody'); tb.textContent = '';
+  visits.forEach(v => {
+    const tr = document.createElement('tr');
+    [[fmt(v[2]),'c'],[v[3],'pre'],[v[4],'pre'],[v[5],'pre'],[rp(v[6]),'c']].forEach(([t,c]) => {
+      const td = document.createElement('td'); td.className = c; td.textContent = t; tr.appendChild(td);
+    });
+    const td = document.createElement('td'); td.className = 'noprint c';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn2 sm'; b.textContent = 'Edit';
+    b.onclick = () => startVisitEdit(v); td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+  });
+  $('vEmpty').classList.toggle('hide', visits.length > 0);
+}
+
+/* kunjungan */
+function resetVisit(){
+  editVid = null; $('vfrm').reset(); $('vTgl').value = today();
+  $('vTitle').textContent = 'Tambah kunjungan'; $('vSave').textContent = 'Tambah ke kartu';
+  $('vBatal').classList.add('hide');
+}
+function startVisitEdit(v){
+  editVid = v[0];
+  $('vTgl').value = v[2]; $('vSO').value = v[3]; $('vA').value = v[4]; $('vP').value = v[5]; $('vTarif').value = v[6];
+  $('vTitle').textContent = 'Edit kunjungan ' + fmt(v[2]); $('vSave').textContent = 'Simpan perubahan';
+  $('vBatal').classList.remove('hide'); say($('vMsg'), '');
+  $('vfrm').scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('vBatal').onclick = () => { resetVisit(); say($('vMsg'), ''); };
+$('vfrm').onsubmit = async e => {
+  e.preventDefault();
+  const d = {action: editVid ? 'updateVisit' : 'addVisit', noRM: cur[0], id: editVid,
+    tanggal: $('vTgl').value, so: $('vSO').value, a: $('vA').value, p: $('vP').value, tarif: $('vTarif').value};
+  const btn = $('vSave'); btn.disabled = true; say($('vMsg'), 'Menyimpan…');
+  try{
+    const r = await post(d); if(!r.ok) throw new Error(r.error);
+    const edited = !!editVid; resetVisit(); await openCardKeep();
+    say($('vMsg'), edited ? 'Perubahan tersimpan' : 'Kunjungan ditambahkan ke kartu', 'ok');
+  }catch(err){ say($('vMsg'), err.message || 'Gagal menyimpan', 'err'); }
+  finally{ btn.disabled = false; }
+};
+async function openCardKeep(){
+  const r = await get({action:'card', rm: cur[0]});
+  visits = r.rows.map((v,i) => [...v, i]).sort((a,b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : a[7] - b[7]));
+  renderCard();
+}
+
+/* pasien */
+function showPForm(edit){
+  editP = edit; $('pfrm').reset();
+  if(edit){ [cur[2],cur[3],cur[4],cur[5],cur[6],cur[7],cur[8]].forEach((v,i) =>
+    $(['pNama','pTempat','pTgl','pJk','pTelp','pAlamat','pAlergi'][i]).value = v || ''); }
+  $('pTitle').textContent = edit ? 'Edit data pasien ' + cur[0] : 'Kartu pasien baru';
+  $('pSave').textContent = edit ? 'Simpan perubahan' : 'Buat kartu';
+  say($('pMsg'), ''); $('pform').classList.remove('hide');
+  if(!edit) $('card').classList.add('hide');
+  $('pform').scrollIntoView({behavior:'smooth'});
+}
+$('btnBaru').onclick = () => showPForm(false);
+$('btnEditP').onclick = () => showPForm(true);
+$('pBatal').onclick = () => $('pform').classList.add('hide');
+$('pfrm').onsubmit = async e => {
+  e.preventDefault();
+  const d = {action: editP ? 'updatePatient' : 'addPatient', noRM: editP ? cur[0] : undefined,
+    nama: $('pNama').value, tempatLahir: $('pTempat').value, tglLahir: $('pTgl').value, jk: $('pJk').value,
+    telepon: $('pTelp').value, alamat: $('pAlamat').value, alergi: $('pAlergi').value};
+  const btn = $('pSave'); btn.disabled = true; say($('pMsg'), 'Menyimpan…');
+  try{
+    const r = await post(d);
+    if(r.duplicate){ // kartu sudah ada: buka, jangan buat baru
+      await loadPatients(); await openCard(r.noRM);
+      say($('vMsg'), 'Pasien ini sudah punya kartu. Tambahkan kunjungan baru di sini.', 'ok'); return;
+    }
+    if(!r.ok) throw new Error(r.error);
+    await loadPatients(); await openCard(r.noRM);
+  }catch(err){ say($('pMsg'), err.message || 'Gagal menyimpan', 'err'); }
+  finally{ btn.disabled = false; }
+};
+
+$('btnPrint').onclick = () => window.print();
+$('cari').oninput = renderList;
+$('vTgl').value = today();
+loadPatients();
+</script>
+</body>
+</html>
