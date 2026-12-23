@@ -3,52 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kartu Rekam Medis</title>
+<title>Rekam Medis Pasien</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f7;--ink:#14272e;--muted:#5d7178;--line:#cfdadd;--brand:#0b5d6b;--brand-d:#08444f;--green:#7aa55e;--ok:#1d7a46;--err:#b3261e}
+:root{--bg:#e9ebf4;--panel:#eef0f8;--ink:#232846;--muted:#5b6285;--line:#cfd4ea;--brand:#4d5fdc;--brand-d:#3f4fc4;--bar:#4a5380;--green:#7aa55e;--ok:#1d7a46;--err:#b3261e}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:20px}
-section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:20px}
-h2{margin:0 0 14px;font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Nunito Sans",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:24px}
+.col{display:flex;flex-direction:column;gap:24px}
+.topbar{background:var(--bar);color:#fff;border-radius:24px;padding:16px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{background:none;border:0;color:#fff;text-align:left;cursor:pointer;font:inherit;line-height:1.2;padding:0;min-height:44px}
+.brand b{display:block;font-size:20px}.brand span{font-size:13px}
+.pill{flex:0 1 380px;min-width:220px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 18px;min-height:44px}
+.pill input{border:0;outline:0;background:transparent;font:inherit;font-size:14px;flex:1;min-width:0;color:var(--ink);padding:0}
+.pill:focus-within{box-shadow:0 0 0 2px var(--brand)}
+.topbar .pill:focus-within{box-shadow:0 0 0 2px #fff}
+.right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn,.btn2{border:0;border-radius:999px;padding:0 20px;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn{background:var(--brand);color:#fff}.btn:hover{background:var(--brand-d)}
+.btn2{background:#e3e6f3;color:#3b4268}.btn2:hover{background:#d6dbf0}
+.btn.w{background:#fff;color:#3b4268}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,.btn2:focus-visible,.brand:focus-visible,.tv:focus-visible,.ic:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.topbar .brand:focus-visible,.topbar .btn:focus-visible{outline-color:#fff}
+.panel{background:var(--panel);border-radius:24px;padding:24px}
+.panel h2{margin:0;font-size:17px}
+.two{display:flex;flex-wrap:wrap;gap:24px}
+.two>.panel:first-child{flex:1.7 1 440px;display:flex;flex-direction:column;gap:20px}
+.two>.panel:last-child{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
+.dnav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.dnav b{font-size:17px}
+.ic{border:0;background:transparent;width:44px;height:44px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ic:hover{background:#dfe3f3}
+.stats{display:flex;flex-wrap:wrap;gap:16px}
+.stat{flex:1 1 120px;background:#fff;border-radius:18px;padding:22px 12px;text-align:center}
+.stat b{display:block;font-size:42px;color:var(--brand);line-height:1.1}
+.stat span{color:#3b4268}
+.tlist{display:flex;flex-direction:column;gap:12px;max-height:340px;overflow-y:auto}
+.tv{text-align:left;background:#fff;border:0;border-radius:999px;padding:8px 20px;min-height:56px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:center;width:100%}
+.tv b{color:var(--brand);font-size:15px}
+.tv small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:14px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:#fff;border-radius:16px;padding:12px 16px}
+.rm{min-width:96px;color:var(--brand);font-weight:700}
+.nm{flex:1 1 150px;font-weight:700}
+.mu{flex:0 1 170px;color:var(--muted)}
+.acts{display:flex;gap:10px}
+.hint{color:var(--muted);margin:12px 0 0}
+.hint.err{color:var(--err);font-weight:600}
+.hide{display:none!important}
+/* formulir */
+fieldset{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:12px 0 0}
+legend{padding:0 8px 0 0;font-weight:700;color:var(--brand)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .full{grid-column:1/-1}
-label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;color:var(--ink);background:#fff}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+form label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+form input,form select,form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff}
+form input:focus,form select:focus,form textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
 textarea{min-height:64px;resize:vertical}
-.btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{background:var(--brand-d)}.btn:disabled{opacity:.6;cursor:wait}
-.btn2{background:#fff;color:var(--brand);border:1px solid var(--brand);padding:9px 16px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
-.sm{padding:3px 10px;font-weight:500}
-.msg{margin-left:12px;font-weight:500}.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
-.bar{display:flex;gap:12px;flex-wrap:wrap}.bar input{flex:1;min-width:220px}
-.list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.item{text-align:left;background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font:inherit;cursor:pointer}
-.item:hover{border-color:var(--brand);background:#f1f8f9}
-.item small{color:var(--muted)}
-.hint{color:var(--muted);margin:10px 0 0}
-.hide{display:none}
-/* kartu */
-#card{padding:0;overflow:hidden}
-.chead{background:var(--green);text-align:center;padding:22px 16px}
-.chead .brand{font-size:28px;font-weight:700;letter-spacing:.5px}
+.msg{margin-left:12px;font-weight:600}.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+.banner{background:#fff4d6;border:1px solid #e6c768;padding:8px 12px;border-radius:12px;margin-bottom:12px}
+/* kartu (meniru kartu kertas) */
+#card{background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.chead{background:var(--green);text-align:center;padding:22px 16px;color:#14272e}
+.chead .cb{font-size:28px;font-weight:700;letter-spacing:.5px}
 .chead p{margin:2px 0 0}
-.info{padding:14px 20px;display:grid;grid-template-columns:150px 1fr;gap:2px 8px}
-.info b{font-weight:500}
-.extra{padding:0 20px 14px;color:var(--muted)}
-.tw{overflow-x:auto;padding:0 20px 20px}
+.info{padding:14px 24px;display:grid;grid-template-columns:150px 1fr;gap:2px 8px}
+.extra{padding:0 24px 14px;color:var(--muted)}
+.tw{overflow-x:auto;padding:0 24px 20px}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #222;padding:8px 10px;vertical-align:top;text-align:left}
-th{background:var(--green);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th{background:var(--green);text-align:center;color:#14272e;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 td.pre{white-space:pre-wrap;min-width:150px}
 td.c{text-align:center;white-space:nowrap}
-.addbox{border-top:1px solid var(--line);padding:18px 20px;background:#fafcfc}
+.addbox{border-top:1px solid var(--line);padding:18px 24px;background:#f6f7fc}
+.addbox h2{margin:0 0 14px;font-size:16px}
 @media print{
   body{background:#fff}.noprint{display:none!important}
-  main{padding:0;max-width:none}#card{border:0}
+  main{padding:0;max-width:none}#card{border:0;border-radius:0}
   .chead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -56,18 +90,53 @@ td.c{text-align:center;white-space:nowrap}
 <body>
 <main>
 
-<section class="noprint">
-  <h2>Cari pasien</h2>
-  <div class="bar">
-    <input id="cari" type="search" placeholder="Ketik nama, telepon, atau No. RM" aria-label="Cari pasien">
-    <button class="btn" id="btnBaru" type="button">+ Pasien baru</button>
-  </div>
-  <div class="list" id="list"></div>
-  <p class="hint" id="hint"></p>
-</section>
+<header class="topbar noprint">
+  <button class="brand" id="btnBrand" type="button"><b id="bNama"></b><span>Rekam Medis Pasien</span></button>
+  <label class="pill">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6285" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="cari" type="search" placeholder="Cari pasien" aria-label="Cari pasien">
+  </label>
+  <div class="right"><b id="status">Belum ada pasien dipilih</b><button class="btn w" id="btnBaru" type="button">+ Pasien baru</button></div>
+</header>
 
-<section class="noprint hide" id="pform">
-  <h2 id="pTitle">Kartu pasien baru</h2>
+<div id="home" class="col noprint">
+  <p class="hint err hide" id="loadErr">Gagal memuat data. Periksa URL Web App dan pengaturan akses.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="dnav">
+        <button class="ic" id="dPrev" type="button" aria-label="Hari sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#232846" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b id="dLabel"></b>
+        <button class="ic" id="dNext" type="button" aria-label="Hari berikutnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#232846" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="btn2 hide" id="btnToday" type="button">Hari ini</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sKunj">0</b><span>Kunjungan</span></div>
+        <div class="stat"><b id="sBaru">0</b><span>Pasien baru</span></div>
+        <div class="stat"><b id="sTotal">0</b><span>Total pasien</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 id="tTitle" style="text-align:center">Kunjungan hari ini</h2>
+      <div class="tlist" id="tlist"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead">
+      <h2>Pilih pasien</h2>
+      <label class="pill" style="flex-basis:460px">
+        <input id="cari2" type="search" placeholder="Ketik nama, telepon, atau No. RM" aria-label="Filter daftar pasien">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6285" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </label>
+    </div>
+    <div class="rows" id="rows"></div>
+    <p class="hint" id="hint"></p>
+    <p style="margin:12px 0 0"><button class="btn2 hide" id="btnMore" type="button">Tampilkan lebih banyak</button></p>
+  </div>
+</div>
+
+<section id="pform" class="panel noprint hide">
+  <h2 id="pTitle" style="margin-bottom:14px">Kartu pasien baru</h2>
   <form id="pfrm" autocomplete="off">
     <div class="grid">
       <div class="full"><label for="pNama">Nama pasien</label><input id="pNama" required></div>
@@ -86,7 +155,7 @@ td.c{text-align:center;white-space:nowrap}
 
 <section id="card" class="hide">
   <div class="chead">
-    <div class="brand" id="hNama"></div>
+    <div class="cb" id="hNama"></div>
     <p id="hDokter"></p><p id="hAlamat"></p>
   </div>
   <div class="info">
@@ -115,9 +184,10 @@ td.c{text-align:center;white-space:nowrap}
         <button class="btn2 hide" id="vBatal" type="button" style="margin-left:8px">Batal edit</button>
         <span class="msg" id="vMsg"></span></p>
     </form>
-    <p style="margin:18px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+    <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn2" id="btnEditP" type="button">Edit data pasien</button>
       <button class="btn2" id="btnPrint" type="button">Cetak kartu</button>
+      <button class="btn2" id="btnBack" type="button">Kembali ke beranda</button>
     </p>
   </div>
 </section>
@@ -125,8 +195,8 @@ td.c{text-align:center;white-space:nowrap}
 </main>
 <script>
 // 1) Tempel URL Web App dari Apps Script (Deploy > Manage deployments > Web app URL)
-const API_URL = 'https://script.google.com/macros/s/AKfycbxxUtdxCLd_pWdWS4a9CCxrcGGx4sVXo0TKllUyD73M9Wacr8y9gIZbxDW76AFmAuJ7sw/exec';
-// 2) Sesuaikan kepala kartu
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
+// 2) Sesuaikan kepala kartu dan nama klinik
 const CLINIC = {
   nama: 'Aksara Dent',
   dokter: 'By. drg. Rizki Noviyanti (082343945045)',
@@ -134,50 +204,124 @@ const CLINIC = {
 };
 
 const $ = id => document.getElementById(id);
-let patients = [], cur = null, visits = [], editVid = null, editP = false;
-// kolom Kartu Pasien: 0 RM, 1 Dibuat, 2 Nama, 3 Tempat, 4 TglLahir, 5 JK, 6 Telp, 7 Alamat, 8 Alergi
-// kolom Kunjungan:    0 ID, 1 RM, 2 Tanggal, 3 S/O, 4 A, 5 P, 6 Tarif
+const FIELDS = ['tglKunjungan','nama','tglLahir','jk','telepon','alamat','alergi','keluhan','diagnosis','tindakan'];
+// Kartu Pasien: 0 RM, 1 Dibuat, 2 Nama, 3 Tempat, 4 TglLahir, 5 JK, 6 Telp, 7 Alamat, 8 Alergi
+// Kunjungan:    0 ID, 1 RM, 2 Tanggal, 3 S/O, 4 A, 5 P, 6 Tarif
+let patients = [], allVisits = [], visits = [], cur = null;
+let editVid = null, editP = false, view = 'home', q = '', limit = 8, loadingV = false;
+let selDate = today();
 
 const get = p => fetch(API_URL + '?' + new URLSearchParams(p)).then(r => r.json());
 const post = d => fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d)}).then(r => r.json());
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+function today(){ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 const fmt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3]+'-'+m[2]+'-'+m[1] : (s || ''); };
 const rp = s => { const n = Number(s); return s && !isNaN(n) ? n.toLocaleString('id-ID') : (s || '-'); };
 const say = (el, t, c) => { el.className = 'msg ' + (c || ''); el.textContent = t; };
+const ket = v => (v[5] || v[4] || v[3] || '').replace(/\s+/g, ' ');
 
-async function loadPatients(){
-  try{
-    const r = await get({action:'patients'}); if(!r.ok) throw new Error(r.error);
-    patients = r.rows; renderList();
-  }catch(e){ $('hint').textContent = 'Gagal memuat data. Periksa URL Web App dan pengaturan akses.'; }
+/* ---------- tampilan ---------- */
+function setView(v){
+  view = v;
+  $('home').classList.toggle('hide', v !== 'home');
+  $('pform').classList.toggle('hide', v !== 'newform' && v !== 'editform');
+  $('card').classList.toggle('hide', v !== 'card' && v !== 'editform');
+  $('status').textContent = (v === 'card' || v === 'editform') && cur ? cur[2] : 'Belum ada pasien dipilih';
+}
+async function goHome(){
+  q = ''; $('cari').value = ''; $('cari2').value = ''; limit = 8; cur = null;
+  setView('home'); await loadAll();
 }
 
-function renderList(){
-  const q = $('cari').value.trim().toLowerCase();
-  const found = patients.filter(p => !q || [p[0], p[2], p[6]].join(' ').toLowerCase().includes(q));
-  const box = $('list'); box.textContent = '';
-  found.slice(0, 8).forEach(p => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
-    b.innerHTML = '<b></b> <small></small>';
-    b.firstChild.textContent = p[2];
-    b.lastChild.textContent = p[0] + ' · lahir ' + fmt(p[4]) + (p[7] ? ' · ' + p[7] : '');
-    b.onclick = () => openCard(p[0]);
-    box.appendChild(b);
+/* ---------- data ---------- */
+async function loadAll(){
+  try{
+    const [r, v] = await Promise.all([get({action:'patients'}), get({action:'visits'}).catch(() => ({ok:false}))]);
+    if(!r.ok) throw new Error(r.error);
+    patients = r.rows;
+    // saring: jika Code.gs lama belum di-deploy, hasilnya bukan data kunjungan
+    allVisits = v.ok ? v.rows.filter(x => x.length === 7 && /^K/.test(x[0])) : [];
+    $('loadErr').classList.add('hide');
+  }catch(e){ $('loadErr').classList.remove('hide'); }
+  renderHome();
+}
+
+/* ---------- beranda ---------- */
+function renderHome(){ renderStats(); renderToday(); renderRows(); }
+
+function renderStats(){
+  const [y, m, d] = selDate.split('-').map(Number);
+  $('dLabel').textContent = new Date(y, m - 1, d).toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('btnToday').classList.toggle('hide', selDate === today());
+  $('sKunj').textContent = allVisits.filter(v => v[2] === selDate).length;
+  $('sBaru').textContent = patients.filter(p => (p[1] || '').slice(0, 10) === selDate).length;
+  $('sTotal').textContent = patients.length;
+}
+
+function renderToday(){
+  $('tTitle').textContent = selDate === today() ? 'Kunjungan hari ini' : 'Kunjungan ' + fmt(selDate);
+  const byRM = Object.fromEntries(patients.map(p => [p[0], p]));
+  const list = allVisits.filter(v => v[2] === selDate && byRM[v[1]]);
+  const box = $('tlist'); box.textContent = '';
+  if(!list.length){ const p = document.createElement('p'); p.className = 'hint'; p.style.textAlign = 'center'; p.textContent = 'Belum ada kunjungan pada tanggal ini.'; box.appendChild(p); return; }
+  list.forEach(v => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tv';
+    b.innerHTML = '<b></b><small></small>';
+    b.children[0].textContent = byRM[v[1]][2];
+    b.children[1].textContent = ket(v) || 'Belum ada catatan';
+    b.onclick = () => openCard(v[1]); box.appendChild(b);
+  });
+}
+
+function renderRows(){
+  const last = {};
+  allVisits.forEach(v => { if(!last[v[1]] || v[2] > last[v[1]]) last[v[1]] = v[2]; });
+  const s = q.trim().toLowerCase();
+  const found = patients.filter(p => !s || [p[0], p[2], p[6]].join(' ').toLowerCase().includes(s));
+  const box = $('rows'); box.textContent = '';
+  found.slice(0, limit).forEach(p => {
+    const d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = '<span class="rm"></span><span class="nm"></span><span class="mu"></span><span class="mu"></span><span class="acts"><button class="btn2" type="button">Buka kartu</button><button class="btn" type="button">+ Kunjungan</button></span>';
+    const c = d.children;
+    c[0].textContent = '#' + p[0]; c[1].textContent = p[2];
+    c[2].textContent = 'Lahir ' + fmt(p[4]);
+    c[3].textContent = last[p[0]] ? 'Terakhir ' + fmt(last[p[0]]) : 'Belum ada kunjungan';
+    c[4].children[0].onclick = () => openCard(p[0]);
+    c[4].children[1].onclick = () => openCard(p[0], true);
+    box.appendChild(d);
   });
   $('hint').textContent = !patients.length ? 'Belum ada kartu pasien. Klik “+ Pasien baru” untuk membuat yang pertama.'
     : !found.length ? 'Tidak ada pasien yang cocok. Klik “+ Pasien baru” untuk membuat kartu.'
-    : (found.length > 8 ? 'Menampilkan 8 dari ' + found.length + ' pasien. Persempit pencarian untuk hasil lain.' : '');
+    : (found.length > limit ? 'Menampilkan ' + limit + ' dari ' + found.length + ' pasien.' : '');
+  $('btnMore').classList.toggle('hide', found.length <= limit);
 }
 
-async function openCard(rm){
-  cur = patients.find(p => p[0] === rm); if(!cur) return;
-  $('pform').classList.add('hide'); resetVisit();
-  try{
-    const r = await get({action:'card', rm}); if(!r.ok) throw new Error(r.error);
-    visits = r.rows.map((v,i) => [...v, i]).sort((a,b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : a[7] - b[7]));
-  }catch(e){ visits = []; }
-  renderCard();
-  $('card').classList.remove('hide'); $('card').scrollIntoView({behavior:'smooth'});
+function onSearch(e){
+  q = e.target.value;
+  (e.target === $('cari') ? $('cari2') : $('cari')).value = q;
+  limit = 8;
+  if(view !== 'home'){ cur = null; setView('home'); }
+  renderRows();
+}
+
+function shiftDate(n){
+  const [y, m, d] = selDate.split('-').map(Number), dt = new Date(y, m - 1, d + n);
+  selDate = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  renderStats(); renderToday();
+}
+
+/* ---------- kartu pasien ---------- */
+async function fetchVisits(rm){
+  const r = await get({action:'card', rm}); if(!r.ok) throw new Error(r.error);
+  return r.rows.map((v, i) => [...v, i]).sort((a, b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : a[7] - b[7]));
+}
+
+async function openCard(rm, addVisit){
+  const p = patients.find(x => x[0] === rm); if(!p) return;
+  cur = p; visits = []; loadingV = true; resetVisit(); renderCard(); setView('card');
+  window.scrollTo({top:0});
+  try{ visits = await fetchVisits(rm); }catch(e){ visits = []; }
+  loadingV = false; renderCard();
+  if(addVisit){ $('vfrm').scrollIntoView({behavior:'smooth', block:'center'}); $('vSO').focus({preventScroll:true}); }
 }
 
 function renderCard(){
@@ -189,21 +333,22 @@ function renderCard(){
   const tb = $('vbody'); tb.textContent = '';
   visits.forEach(v => {
     const tr = document.createElement('tr');
-    [[fmt(v[2]),'c'],[v[3],'pre'],[v[4],'pre'],[v[5],'pre'],[rp(v[6]),'c']].forEach(([t,c]) => {
+    [[fmt(v[2]),'c'],[v[3],'pre'],[v[4],'pre'],[v[5],'pre'],[rp(v[6]),'c']].forEach(([t, c]) => {
       const td = document.createElement('td'); td.className = c; td.textContent = t; tr.appendChild(td);
     });
     const td = document.createElement('td'); td.className = 'noprint c';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn2 sm'; b.textContent = 'Edit';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn2'; b.textContent = 'Edit';
     b.onclick = () => startVisitEdit(v); td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
   });
+  $('vEmpty').textContent = loadingV ? 'Memuat kunjungan…' : 'Belum ada kunjungan. Tambahkan kunjungan pertama di bawah.';
   $('vEmpty').classList.toggle('hide', visits.length > 0);
 }
 
-/* kunjungan */
+/* ---------- kunjungan ---------- */
 function resetVisit(){
   editVid = null; $('vfrm').reset(); $('vTgl').value = today();
   $('vTitle').textContent = 'Tambah kunjungan'; $('vSave').textContent = 'Tambah ke kartu';
-  $('vBatal').classList.add('hide');
+  $('vBatal').classList.add('hide'); say($('vMsg'), '');
 }
 function startVisitEdit(v){
   editVid = v[0];
@@ -212,7 +357,7 @@ function startVisitEdit(v){
   $('vBatal').classList.remove('hide'); say($('vMsg'), '');
   $('vfrm').scrollIntoView({behavior:'smooth', block:'center'});
 }
-$('vBatal').onclick = () => { resetVisit(); say($('vMsg'), ''); };
+$('vBatal').onclick = () => resetVisit();
 $('vfrm').onsubmit = async e => {
   e.preventDefault();
   const d = {action: editVid ? 'updateVisit' : 'addVisit', noRM: cur[0], id: editVid,
@@ -220,31 +365,25 @@ $('vfrm').onsubmit = async e => {
   const btn = $('vSave'); btn.disabled = true; say($('vMsg'), 'Menyimpan…');
   try{
     const r = await post(d); if(!r.ok) throw new Error(r.error);
-    const edited = !!editVid; resetVisit(); await openCardKeep();
+    const edited = !!editVid; resetVisit();
+    const [, vs] = await Promise.all([loadAll(), fetchVisits(cur[0])]);
+    visits = vs; renderCard();
     say($('vMsg'), edited ? 'Perubahan tersimpan' : 'Kunjungan ditambahkan ke kartu', 'ok');
   }catch(err){ say($('vMsg'), err.message || 'Gagal menyimpan', 'err'); }
   finally{ btn.disabled = false; }
 };
-async function openCardKeep(){
-  const r = await get({action:'card', rm: cur[0]});
-  visits = r.rows.map((v,i) => [...v, i]).sort((a,b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : a[7] - b[7]));
-  renderCard();
-}
 
-/* pasien */
+/* ---------- data pasien ---------- */
 function showPForm(edit){
   editP = edit; $('pfrm').reset();
-  if(edit){ [cur[2],cur[3],cur[4],cur[5],cur[6],cur[7],cur[8]].forEach((v,i) =>
+  if(edit){ [cur[2], cur[3], cur[4], cur[5], cur[6], cur[7], cur[8]].forEach((v, i) =>
     $(['pNama','pTempat','pTgl','pJk','pTelp','pAlamat','pAlergi'][i]).value = v || ''); }
   $('pTitle').textContent = edit ? 'Edit data pasien ' + cur[0] : 'Kartu pasien baru';
   $('pSave').textContent = edit ? 'Simpan perubahan' : 'Buat kartu';
-  say($('pMsg'), ''); $('pform').classList.remove('hide');
-  if(!edit) $('card').classList.add('hide');
+  say($('pMsg'), ''); setView(edit ? 'editform' : 'newform');
   $('pform').scrollIntoView({behavior:'smooth'});
 }
-$('btnBaru').onclick = () => showPForm(false);
-$('btnEditP').onclick = () => showPForm(true);
-$('pBatal').onclick = () => $('pform').classList.add('hide');
+$('pBatal').onclick = () => { if(editP) setView('card'); else goHome(); };
 $('pfrm').onsubmit = async e => {
   e.preventDefault();
   const d = {action: editP ? 'updatePatient' : 'addPatient', noRM: editP ? cur[0] : undefined,
@@ -254,19 +393,27 @@ $('pfrm').onsubmit = async e => {
   try{
     const r = await post(d);
     if(r.duplicate){ // kartu sudah ada: buka, jangan buat baru
-      await loadPatients(); await openCard(r.noRM);
+      await loadAll(); await openCard(r.noRM);
       say($('vMsg'), 'Pasien ini sudah punya kartu. Tambahkan kunjungan baru di sini.', 'ok'); return;
     }
     if(!r.ok) throw new Error(r.error);
-    await loadPatients(); await openCard(r.noRM);
+    await loadAll(); await openCard(r.noRM);
   }catch(err){ say($('pMsg'), err.message || 'Gagal menyimpan', 'err'); }
   finally{ btn.disabled = false; }
 };
 
+/* ---------- pemasangan ---------- */
+$('bNama').textContent = CLINIC.nama;
+$('btnBrand').onclick = goHome; $('btnBack').onclick = goHome;
+$('btnBaru').onclick = () => showPForm(false);
+$('btnEditP').onclick = () => showPForm(true);
 $('btnPrint').onclick = () => window.print();
-$('cari').oninput = renderList;
+$('btnMore').onclick = () => { limit += 8; renderRows(); };
+$('btnToday').onclick = () => { selDate = today(); renderStats(); renderToday(); };
+$('dPrev').onclick = () => shiftDate(-1); $('dNext').onclick = () => shiftDate(1);
+$('cari').oninput = onSearch; $('cari2').oninput = onSearch;
 $('vTgl').value = today();
-loadPatients();
+renderHome(); loadAll();
 </script>
 </body>
 </html>
